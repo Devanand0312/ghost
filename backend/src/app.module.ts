@@ -4,6 +4,8 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { UsersModule } from './users/users.module.js';
 import { ExpensesModule } from './expenses/expenses.module.js';
+import { ReportsModule } from './reports/reports.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -17,6 +19,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     UsersModule,
     ExpensesModule,
+    ReportsModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

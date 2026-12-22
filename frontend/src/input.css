@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+@theme {
+  --color-cream: #fbf8f3;
+  --color-sand: #f2efe9;
+  --color-forest: #1f4d3a;
+  --color-rust: #a63f1c;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-forest/20 bg-cream p-5;
+  }
+  .label {
+    @apply font-mono text-xs uppercase text-forest/70;
+  }
+  .btn {
+    @apply rounded-full bg-forest px-5 py-3 font-mono text-white;
+  }
+  .chip {
+    @apply rounded-full border border-forest/30 px-4 py-2 text-sm;
+  }
+  .chip-on {
+    @apply bg-forest text-white;
+  }
+  .input {
+    @apply w-full border border-forest/30 bg-cream p-3;
+  }
+}
