@@ -21,11 +21,11 @@ export default function Nav() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!localStorage.getItem("email")) router.push("/login");
+    if (!localStorage.getItem("token")) router.push("/login");
   }, [router]);
 
   function logout() {
-    localStorage.removeItem("email");
+    localStorage.removeItem("token");
     router.push("/login");
   }
 

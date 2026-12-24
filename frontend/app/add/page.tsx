@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Nav from "../components/Nav";
-import { API, CATEGORIES } from "../api";
+import { call, CATEGORIES } from "../api";
 
 const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"];
 
@@ -11,20 +11,28 @@ export default function AddExpense() {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [title, setTitle] = useState("");
+  const [error, setError] = useState("");
 
   function press(k: string) {
-    if (k === "⌫") setAmount(amount.slice(0, -1));
-    else setAmount(amount + k);
+    if (k === "⌫") return setAmount(amount.slice(0, -1));
+    if (k === "." && amount.includes(".")) return;
+    setAmount(amount + k);
   }
 
   async function save() {
-    if (!amount || !title) return;
-    await fetch(`${API}/expenses`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, amount: Number(amount), category }),
-    });
-    router.push("/budgets");
+    if (!(Number(amount) > 0) || !title.trim()) {
+      return setError("Enter an amount and a merchant or note");
+    }
+    try {
+      await call("/expenses", "POST", {
+        title,
+        amount: Number(amount),
+        category,
+      });
+      router.push("/budgets");
+    } catch {
+      setError("Could not save. Try again.");
+    }
   }
 
   return (
@@ -57,8 +65,9 @@ export default function AddExpense() {
             <p className="label">[Merchant or note]</p>
             <input
               className="input"
-              placeholder="e.g. Blue Bottle"
+              placeholder="e.g. Canteen"
               value={title}
+              maxLength={60}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
@@ -71,6 +80,7 @@ export default function AddExpense() {
                 </button>
               ))}
             </div>
+            {error && <p className="text-rust">{error}</p>}
             <button className="btn w-full" onClick={save}>
               Log ₹{amount || "0"} Expense
             </button>

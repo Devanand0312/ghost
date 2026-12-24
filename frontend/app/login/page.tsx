@@ -3,13 +3,19 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { API, APP } from "../api";
 
+const messages: Record<number, string> = {
+  400: "Use a valid email and a password of 6+ characters",
+  401: "Wrong email or password",
+  409: "Email already used",
+};
+
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-    async function submit(path: string) {
+  async function submit(path: string) {
     try {
       const res = await fetch(`${API}/auth/${path}`, {
         method: "POST",
@@ -17,11 +23,10 @@ export default function Login() {
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) {
-        return setError(
-          path === "login" ? "Wrong email or password" : "Email already used",
-        );
+        return setError(messages[res.status] ?? "Something went wrong");
       }
-      localStorage.setItem("email", email);
+      const data = await res.json();
+      localStorage.setItem("token", data.token);
       router.push("/");
     } catch {
       setError("Cannot reach the server. Is the backend running?");

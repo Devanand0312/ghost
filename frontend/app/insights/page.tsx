@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Nav from "../components/Nav";
-import { API } from "../api";
+import { call } from "../api";
 
 type Data = {
   total: number;
@@ -14,7 +14,7 @@ export default function Insights() {
   const [data, setData] = useState<Data | null>(null);
 
   useEffect(() => {
-    fetch(`${API}/reports/insights`).then((r) => r.json()).then(setData);
+    call("/reports/insights").then((r) => r.json()).then(setData);
   }, []);
 
   if (!data) return <Nav />;
@@ -29,6 +29,7 @@ export default function Insights() {
         <div className="grid gap-4 md:grid-cols-3">
           <div className="card space-y-3 md:col-span-2">
             <p className="font-semibold">Spending by Category</p>
+            {data.categories.length === 0 && <p>No spending this month yet.</p>}
             {data.categories.map((c) => {
               const percent = (c.total / data.total) * 100;
               return (
@@ -57,17 +58,21 @@ export default function Insights() {
                 ₹{data.dailyAvg.toFixed(2)}
               </p>
             </div>
-            {data.topMerchant && (
-              <div className="card">
-                <p className="label">[Top merchant]</p>
-                <p className="font-serif text-2xl font-bold">
-                  {data.topMerchant.title}
-                </p>
-                <p className="text-sm">
-                  {data.topMerchant.visits} visits · ₹{data.topMerchant.total}
-                </p>
-              </div>
-            )}
+            <div className="card">
+              <p className="label">[Top merchant]</p>
+              {data.topMerchant ? (
+                <>
+                  <p className="font-serif text-2xl font-bold">
+                    {data.topMerchant.title}
+                  </p>
+                  <p className="text-sm">
+                    {data.topMerchant.visits} visits · ₹{data.topMerchant.total}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm">Nothing yet.</p>
+              )}
+            </div>
           </div>
         </div>
       </main>
