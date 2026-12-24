@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import { useEffect, useState } from "react";
 import Nav from "../components/Nav";
 import { call, CATEGORIES } from "../api";
